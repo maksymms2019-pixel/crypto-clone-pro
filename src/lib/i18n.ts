@@ -2,8 +2,13 @@
 // `lang-change` custom event so components re-render on switch.
 
 import { useEffect, useState, useCallback } from "react";
+import { messages } from "./messages";
+import { isInTelegram } from "./telegram";
 
-export type Lang = "uk" | "en";
+export const LANGUAGES = { uk: "Українська", en: "English", es: "Español", de: "Deutsch" } as const;
+export type Lang = keyof typeof LANGUAGES;
+export const isLang = (value: unknown): value is Lang => typeof value === "string" && Object.hasOwn(LANGUAGES, value);
+export const locale = (lang: Lang = getLang()) => ({uk:"uk-UA",en:"en-US",es:"es-ES",de:"de-DE"})[lang];
 
 const dict = {
   uk: {
@@ -181,25 +186,48 @@ const dict = {
 
 export type TKey = keyof (typeof dict)["uk"];
 
-const STORAGE_KEY = "ct.lang";
+export const STORAGE_KEY = "ct.lang";
+let volatileLang: Lang | undefined;
+export let languageRevision = 0;
+export function readStoredLang(): Lang | undefined {
+  try { const value = localStorage.getItem(STORAGE_KEY); return isLang(value) ? value : volatileLang; } catch { return volatileLang; }
+}
+export function resolveLanguage(stored: unknown, browser: string, telegram: boolean): Lang {
+  if (isLang(stored)) return stored;
+  if (telegram) return "uk";
+  const base = browser.toLowerCase().split(/[-_]/)[0];
+  return isLang(base) ? base : "en";
+}
 const EVENT = "lang-change";
 
 export function getLang(): Lang {
-  if (typeof window === "undefined") return "uk";
-  const stored = localStorage.getItem(STORAGE_KEY) as Lang | null;
-  if (stored === "uk" || stored === "en") return stored;
-  return navigator.language?.toLowerCase().startsWith("en") ? "en" : "uk";
+  if (typeof window === "undefined") return "en";
+  return resolveLanguage(readStoredLang(), navigator.language ?? "en", isInTelegram());
 }
 
-export function setLang(lang: Lang) {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(STORAGE_KEY, lang);
+export function setLang(lang: Lang, explicit = true) {
+  if (typeof window === "undefined" || !isLang(lang)) return;
+  if (explicit) languageRevision++;
+  volatileLang = lang;
+  try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* memory fallback */ }
   document.documentElement.lang = lang;
   window.dispatchEvent(new CustomEvent(EVENT, { detail: lang }));
 }
 
+export function tr(key: string, ...params: (string | number)[]): string {
+  return translateMessage(key, getLang(), params);
+}
+export function translateMessage(key: string, lang: Lang, params: (string | number)[] = []): string {
+  const entry = messages[key];
+  const value = lang === "uk" ? key : entry?.[lang] ?? key;
+  return value.replace(/\{(\d+)\}/g, (_, n) => String(params[Number(n)] ?? ("{" + n + "}")));
+}
+
 export function t(key: TKey, lang: Lang = getLang()): string {
-  return (dict[lang] as Record<string, string>)[key] ?? (dict.uk as Record<string, string>)[key] ?? key;
+  const source = dict.uk[key];
+  if (lang === "uk") return source;
+  if (lang === "en") return messages[source]?.en ?? dict.en[key] ?? source;
+  return messages[source]?.[lang] ?? messages[dict.en[key]]?.[lang] ?? dict.en[key] ?? source;
 }
 
 export function useT() {

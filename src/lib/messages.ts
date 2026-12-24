@@ -396,7 +396,7 @@ Stables|Stablecoins|Stablecoins|Stablecoins
 Твої інструменти|Your toolkit|Tus herramientas|Deine Werkzeuge
 Стеж за портфелем, читай новини та запитуй AI. Для збереження портфеля потрібен акаунт.|Track your portfolio, read news and ask AI. An account is needed to save your portfolio.|Sigue tu cartera, lee noticias y pregunta a la IA. Necesitas una cuenta para guardar tu cartera.|Verfolge dein Portfolio, lies Nachrichten und frage die KI. Zum Speichern deines Portfolios brauchst du ein Konto.
 Більше, ніж ціни|More than prices|Más que precios|Mehr als Preise
-Збирай монетки, відкривай щоденну скриню та роби прогноз дня. Для участі увійди в акаунт.|Collect coins, open your daily chest and make a daily prediction. Sign in to participate.|Recoge monedas, abre tu cofre diario y haz la predicción del día. Inicia sesión para participar.|Sammle Coins, öffne deine tägliche Truhe und gib eine Tagesvorhersage ab. Melde dich zur Teilnahme an.
+Збирай монетки, відкривай щоденну скриню та піднімайся в рейтингу. Для участі увійди в акаунт.|Collect coins, open your daily chest and climb the leaderboard. Sign in to participate.|Recoge monedas, abre tu cofre diario y sube en la clasificación. Inicia sesión para participar.|Sammle Coins, öffne deine tägliche Truhe und steige in der Rangliste auf. Melde dich zur Teilnahme an.
 Переглянути знайомство|Replay introduction|Ver introducción|Einführung ansehen
 Безкоштовний огляд · без обов'язкової реєстрації|Free overview · no sign-up required|Resumen gratuito · sin registro obligatorio|Kostenloser Überblick · ohne Registrierung
 Змінити мову|Change language|Cambiar idioma|Sprache ändern

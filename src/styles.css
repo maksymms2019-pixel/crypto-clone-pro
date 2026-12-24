@@ -380,3 +380,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .pred-stat { display: flex; flex-direction: column; gap: 2px; border-radius: 14px; padding: 10px 4px; border: 1px solid var(--line); font-size: 11px; color: var(--text-muted); }
 .pred-stat b { font-size: 16px; color: var(--text); }
 @keyframes predPop { 0% { transform: scale(.9); opacity: 0 } 60% { transform: scale(1.03) } 100% { transform: scale(1); opacity: 1 } }
+
+/* First visit: use the existing dark/gold palette, no layout changes underneath. */
+.intro-dialog { width: calc(100% - 2rem); max-width: 440px; border-radius: 24px; max-height: calc(100dvh - 2rem); overflow-y: auto; }
+@media (max-width: 480px) { .intro-dialog { width: 100%; max-width: none; height: 100dvh; max-height: 100dvh; border-radius: 0; padding-top: max(24px, var(--sa-top, 0px)); padding-bottom: max(24px, var(--sa-bottom, 0px)); align-content: center; } }
+@media (prefers-reduced-motion: reduce) { .intro-dialog, .intro-dialog * { animation: none !important; transition: none !important; } }

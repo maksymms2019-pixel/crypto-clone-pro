@@ -1,3 +1,4 @@
+import { ReplayIntroduction, useExperience } from "@/components/FirstVisit";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -10,7 +11,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { getTg, isInTelegram } from "@/lib/telegram";
 import { useAccent, type AccentName } from "@/lib/useAccent";
-import { useT, setLang, type Lang } from "@/lib/i18n";
+import { LANGUAGES, useT, setLang, type Lang } from "@/lib/i18n";
 
 type Profile = {
   id: string;
@@ -33,6 +34,7 @@ export default function Settings() {
   const qc = useQueryClient();
   const nav = useNavigate();
   const { t, lang } = useT();
+  const { choose } = useExperience();
   const { accent, setAccent } = useAccent();
   const [savingName, setSavingName] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -71,12 +73,7 @@ export default function Settings() {
     nav("/auth", { replace: true });
   }
 
-  function handleLangChange(newLang: Lang) {
-    setLang(newLang);
-    if (user) {
-      void supabase.from("profiles").update({ lang: newLang }).eq("id", user.id);
-    }
-  }
+  function handleLangChange(newLang: Lang) { choose(newLang); }
 
   const tgUser = getTg()?.initDataUnsafe?.user;
   const inTelegram = isInTelegram();
@@ -150,6 +147,7 @@ export default function Settings() {
     return (
       <div className="space-y-4">
         <PageHeader title={t("settings.title")} />
+        <ReplayIntroduction />
         <div className="surface p-6 text-center">
           <p className="text-sm text-[var(--text-muted)]">
             {lang === "uk" ? "Увійди, щоб керувати акаунтом і даними." : "Sign in to manage your account and data."}
@@ -171,6 +169,7 @@ export default function Settings() {
       <SeoHead title={t("settings.title")} />
       <PageHeader title={t("settings.title")} subtitle={shownEmail ?? ""} />
 
+      <ReplayIntroduction />
       {/* PROFILE */}
       <section className="surface p-4">
         <div className="flex items-center gap-3">
@@ -261,7 +260,7 @@ export default function Settings() {
           <div className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">{t("settings.lang")}</div>
         </div>
         <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[var(--bg)]">
-          {(["uk", "en"] as Lang[]).map((l) => (
+          {(Object.keys(LANGUAGES) as Lang[]).map((l) => (
             <button
               key={l}
               onClick={() => handleLangChange(l)}
@@ -269,7 +268,7 @@ export default function Settings() {
                 lang === l ? "bg-white/[.06] text-[var(--accent-active)]" : "text-[var(--text-muted)]"
               }`}
             >
-              {l === "uk" ? "Українська" : "English"}
+              {LANGUAGES[l]}
             </button>
           ))}
         </div>

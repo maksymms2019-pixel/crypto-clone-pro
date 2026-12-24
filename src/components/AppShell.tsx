@@ -1,3 +1,4 @@
+import { FirstVisitProvider, LanguageSwitcher, useExperience } from "./FirstVisit";
 import { Outlet, useLocation } from "react-router-dom";
 import { BottomTabs } from "./BottomTabs";
 import { InstallPWAPrompt } from "./InstallPWAPrompt";
@@ -9,6 +10,11 @@ import { ErrorBoundary } from "./ErrorBoundary";
 import { motion, AnimatePresence } from "framer-motion";
 
 export function AppShell() {
+  return <FirstVisitProvider><ShellContent /></FirstVisitProvider>;
+}
+
+function ShellContent() {
+  const { open } = useExperience();
   const location = useLocation();
   // Hide bottom tabs on dedicated auth screens (less chrome, more focus).
   const hideTabs = ["/auth", "/reset-password"].includes(location.pathname);
@@ -18,9 +24,10 @@ export function AppShell() {
       <ScrollToTop />
       <BackButtonHandler />
       <OfflineBanner />
-      {!hideTabs && <CoinReward />}
+      {!hideTabs && !open && <CoinReward />}
       <main className={`flex-1 ${hideTabs ? "pb-6" : "pb-32"}`} style={!hideTabs ? { paddingBottom: "calc(7rem + var(--sa-bottom, 0px))" } : undefined}>
         <div className="mx-auto w-full max-w-[480px] px-4 pt-3">
+          <div className="mb-1 flex justify-end"><LanguageSwitcher /></div>
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
@@ -38,7 +45,7 @@ export function AppShell() {
       </main>
       {!hideTabs && (
         <>
-          <InstallPWAPrompt />
+          {!open && <InstallPWAPrompt />}
           <BottomTabs />
         </>
       )}
